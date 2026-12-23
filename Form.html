@@ -1,0 +1,81 @@
+<html><head>
+  <base target="_top">
+  <style>
+    body { font-family: 'Google Sans', Roboto, Arial, sans-serif; padding: 15px; color: #333; }
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 13px; }
+    input[type="text"], input[type="date"] { 
+      width: 100%; padding: 10px; border: 1px solid #dadce0; border-radius: 6px; box-sizing: border-box; font-size: 13px;
+    }
+    input[type="text"]:focus, input[type="date"]:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26,115,232,0.2); }
+    .help-text { font-size: 11px; color: #7f8c8d; margin-top: 4px; }
+    .btn { 
+      background-color: #1a73e8; color: white; border: none; padding: 12px 15px; 
+      border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 10px; font-size: 14px;
+    }
+    .btn:hover { background-color: #1557b0; }
+    .btn:disabled { background-color: #a8c7fa; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <h3 style="margin-top:0; color:#1a73e8;">🚀 Setup CM360 API</h3>
+  <form id="pushForm" onsubmit="handleFormSubmit(this); return false;">
+    
+    <div class="form-group">
+      <label>1️⃣ Advertiser ID (CM360)</label>
+      <input type="text" id="advId" name="advId" required="" placeholder="Loading...">
+    </div>
+    
+    <div class="form-group">
+      <label>2️⃣ Existing Campaign ID</label>
+      <input type="text" name="campId" placeholder="(Opsional) Contoh: 9876543">
+      <div class="help-text">Kosongkan kolom ini jika ingin sistem membuat Campaign Baru otomatis.</div>
+    </div>
+    
+    <div style="display:flex; gap: 10px;">
+      <div class="form-group" style="flex: 1;">
+        <label>3️⃣ Start Date</label>
+        <input type="date" id="startDate" name="startDate" required="">
+      </div>
+      <div class="form-group" style="flex: 1;">
+        <label>End Date</label>
+        <input type="date" id="endDate" name="endDate" required="">
+      </div>
+    </div>
+
+    <button type="submit" class="btn" id="submitBtn">🔥 PUSH DATA TO CM360</button>
+  </form>
+
+  <script>
+    // Ambil default values dari server saat HTML dimuat
+    google.script.run.withSuccessHandler(function(defaults) {
+      document.getElementById('advId').value = defaults.advId;
+      document.getElementById('startDate').value = defaults.start;
+      document.getElementById('endDate').value = defaults.end;
+    }).getDefaultDates();
+
+    function handleFormSubmit(formObject) {
+      var btn = document.getElementById('submitBtn');
+      btn.innerHTML = 'Memproses ke Server... (Jangan ditutup)';
+      btn.disabled = true;
+      
+      google.script.run
+        .withSuccessHandler(function(res) { 
+           if(res.success) {
+             google.script.host.close(); // Tutup jika sukses
+           } else {
+             alert(res.message); // Tampilkan alert di dalam modal jika error ringan
+             btn.innerHTML = '🔥 PUSH DATA TO CM360';
+             btn.disabled = false;
+           }
+        })
+        .withFailureHandler(function(error) { 
+           alert("Terjadi Kesalahan Kritis: " + error.message);
+           btn.innerHTML = '🔥 PUSH DATA TO CM360';
+           btn.disabled = false;
+        })
+        .processPushAPI(formObject);
+    }
+  </script>
+
+</body></html>
