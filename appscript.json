@@ -1,0 +1,12 @@
+{
+  "timeZone": "Asia/Jakarta",
+  "dependencies": {
+    "enabledAdvancedServices": [{
+      "userSymbol": "Dfareporting",
+      "serviceId": "dfareporting",
+      "version": "v5"
+    }]
+  },
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8"
+}
